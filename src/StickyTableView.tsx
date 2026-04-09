@@ -128,14 +128,29 @@ export default function StickyTable<T>({
     const sortTable = useCallback(
         (column: TableColumn<T>) => {
             const newDirection = direction === "desc" ? "asc" : "desc";
+ 
+            // Try to get the sort function
+            const sorter = column.sorter;
 
             // Get the sort key
             let sortKey: string;
-            if (typeof column.accessor === "function") {
-                // Can't sort on function accessors easily, skip for now
+            if (typeof column.accessor === "function" && !sorter) {
+                // Can't sort on function accessors without sorter easily, skip for now
                 return;
             } else {
                 sortKey = String(column.accessor);
+            }
+
+            if (sorter) {
+                const sortedData = [...tableData].sort((a: T, b: T) => {
+                    const result = sorter(a, b);
+                    console.log('used custom sorter for column', column.id, 'result:', result);
+                    return newDirection === "asc" ? result : -result;
+                });
+                setSelectedColumn(column.id);
+                setDirection(newDirection);
+                setTableData(sortedData);
+                return;
             }
 
             // Simple Sort (replacing lodash)

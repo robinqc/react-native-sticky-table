@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StickyTableTheme, StickyTableView, TableColumn } from "react-native-sticky-table";
+import { StickyTableTheme, StickyTable, TableColumn } from "react-native-sticky-table";
 // 1. Define your data type
 interface UserData {
     id: string;
@@ -36,6 +36,7 @@ export default function App() {
             accessor: "name",
             width: 150,
             sticky: "left", // This will be the sticky column
+            sorter: (a: UserData, b: UserData) => parseInt(a.name.split(" ")[1]) - parseInt(b.name.split(" ")[1]),
         },
         {
             id: "email",
@@ -75,6 +76,7 @@ export default function App() {
             ),
             width: 120,
             align: "center",
+            sorter: (a: UserData, b: UserData) => a.status.localeCompare(b.status),
         },
         {
             id: "lastLogin",
@@ -82,6 +84,20 @@ export default function App() {
             accessor: "lastLogin",
             width: 150,
             align: "right",
+            sorter: (a: UserData, b: UserData) => {
+                // Due to versioning we must extract the date components manually instead of using Date.parse
+                const aDate = {
+                    year: parseInt(a.lastLogin.split("/")[2]),
+                    month: parseInt(a.lastLogin.split("/")[0]),
+                    day: parseInt(a.lastLogin.split("/")[1]),
+                };
+                const bDate = {
+                    year: parseInt(b.lastLogin.split("/")[2]),
+                    month: parseInt(b.lastLogin.split("/")[0]),
+                    day: parseInt(b.lastLogin.split("/")[1]),
+                };
+                return new Date(aDate.year, aDate.month - 1, aDate.day).getTime() - new Date(bDate.year, bDate.month - 1, bDate.day).getTime();
+            },
         },
     ];
     return (
@@ -90,7 +106,7 @@ export default function App() {
                 <Text style={styles.title}>Sticky Table Demo</Text>
             </View>
             <View style={styles.tableContainer}>
-                <StickyTableView
+                <StickyTable
                     items={MOCK_DATA}
                     columns={columns}
                     theme={theme}
