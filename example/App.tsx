@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StickyTableTheme, StickyTableView, TableColumn } from "react-native-sticky-table";
+import { StickyTableTheme, StickyTable, TableColumn } from "react-native-sticky-table";
 // 1. Define your data type
 interface UserData {
     id: string;
@@ -90,7 +90,7 @@ export default function App() {
                 <Text style={styles.title}>Sticky Table Demo</Text>
             </View>
             <View style={styles.tableContainer}>
-                <StickyTableView
+                <StickyTable
                     items={MOCK_DATA}
                     columns={columns}
                     theme={theme}
